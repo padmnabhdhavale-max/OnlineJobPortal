@@ -14,6 +14,7 @@ import java.util.List;
 public class DataInitializer implements CommandLineRunner {
 
     private static final String DEMO_TAG = "[Sample/Demo Listing - Not a verified vacancy] ";
+    private static final String DEMO_EMPLOYER_EMAIL = "employer@jobportal.demo";
 
     private final JobRepository jobRepository;
     private final UserRepository userRepository;
@@ -26,7 +27,8 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        User employer = ensureSampleEmployer();
+        User employer = resolveSampleJobsEmployer();
+        reassignDemoEmployerJobsIfNeeded(employer);
 
         List<SampleJob> sampleJobs = List.of(
                 // IT & SOFTWARE
@@ -103,12 +105,31 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
+    private User resolveSampleJobsEmployer() {
+        return userRepository.findFirstByRoleAndEmailNotOrderByIdAsc("EMPLOYER", DEMO_EMPLOYER_EMAIL)
+                .orElseGet(this::ensureSampleEmployer);
+    }
+
+    private void reassignDemoEmployerJobsIfNeeded(User targetEmployer) {
+        if (DEMO_EMPLOYER_EMAIL.equalsIgnoreCase(targetEmployer.getEmail())) {
+            return;
+        }
+        List<Job> demoOwnedJobs = jobRepository.findByEmployerEmail(DEMO_EMPLOYER_EMAIL);
+        if (demoOwnedJobs.isEmpty()) {
+            return;
+        }
+        for (Job job : demoOwnedJobs) {
+            job.setEmployer(targetEmployer);
+        }
+        jobRepository.saveAll(demoOwnedJobs);
+    }
+
     private User ensureSampleEmployer() {
-        return userRepository.findFirstByRoleOrderByIdAsc("EMPLOYER")
+        return userRepository.findByEmail(DEMO_EMPLOYER_EMAIL)
                 .orElseGet(() -> {
                     User demoEmployer = new User();
                     demoEmployer.setName("Sample Employer");
-                    demoEmployer.setEmail("employer@jobportal.demo");
+                    demoEmployer.setEmail(DEMO_EMPLOYER_EMAIL);
                     demoEmployer.setPassword(passwordEncoder.encode("DemoEmployer@123"));
                     demoEmployer.setRole("EMPLOYER");
                     return userRepository.save(demoEmployer);

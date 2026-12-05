@@ -3,6 +3,7 @@ package com.jobportal.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 @Table(
@@ -13,16 +14,19 @@ import java.time.LocalDateTime;
 )
 public class JobApplication {
 
+    private static final DateTimeFormatter DISPLAY_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "job_id")
+    @JoinColumn(name = "job_id", nullable = false)
     private Job job;
 
     @ManyToOne
-    @JoinColumn(name = "applicant_id")
+    @JoinColumn(name = "applicant_id", nullable = false)
     private User applicant;
 
     private String status = "Pending";
@@ -62,5 +66,10 @@ public class JobApplication {
 
     public LocalDateTime getAppliedAt() {
         return appliedAt;
+    }
+
+    @Transient
+    public String getFormattedAppliedAt() {
+        return appliedAt == null ? "" : appliedAt.format(DISPLAY_DATE_FORMAT);
     }
 }

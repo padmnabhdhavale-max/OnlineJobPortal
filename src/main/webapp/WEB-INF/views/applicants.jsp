@@ -5,6 +5,7 @@
 <html>
 <head>
     <title>Received Applications</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
@@ -14,6 +15,7 @@
     <div>
         <a href="${pageContext.request.contextPath}/">Home</a>
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
+        <a href="${pageContext.request.contextPath}/my-jobs">My Jobs</a>
         <a href="${pageContext.request.contextPath}/jobs/new">Post Job</a>
         <a href="${pageContext.request.contextPath}/logout">Logout</a>
     </div>
@@ -21,50 +23,50 @@
 
 <section class="container">
 
-    <h1>Received Applications</h1>
+    <div class="results-header">
+        <h1>Received Applications</h1>
+        <span class="results-count">Showing ${applications.size()} application(s)</span>
+    </div>
 
     <c:forEach var="application" items="${applications}">
 
         <div class="job-card">
 
-            <h2>
-                <c:out value="${application.job.title}"/>
-            </h2>
-
-            <p>
-                Applicant Name:
-                <c:out value="${application.applicant.name}"/>
-            </p>
-
-            <p>
-                Applicant Email:
-                <c:out value="${application.applicant.email}"/>
-            </p>
-
-            <p>
-                Current Status:
-                <strong>
+            <div class="job-card-header">
+                <div>
+                    <h2><c:out value="${application.job.title}"/></h2>
+                    <p class="company-subtitle"><c:out value="${application.job.company}"/></p>
+                </div>
+                <span class="status-badge ${application.status == 'Accepted' ? 'status-accepted' : (application.status == 'Rejected' ? 'status-rejected' : 'status-pending')}">
                     <c:out value="${application.status}"/>
-                </strong>
-            </p>
+                </span>
+            </div>
 
-            <form
-                action="${pageContext.request.contextPath}/application/update/${application.id}"
-                method="post">
+            <div class="job-meta">
+                <p><strong>Company:</strong> <c:out value="${application.job.company}"/></p>
+                <p><strong>Applicant Name:</strong> <c:out value="${application.applicant.name}"/></p>
+                <p><strong>Applicant Email:</strong> <c:out value="${application.applicant.email}"/></p>
+                <p><strong>Applied Date:</strong> <c:out value="${application.formattedAppliedAt}"/></p>
+                <p><strong>Application Status:</strong> <c:out value="${application.status}"/></p>
+            </div>
 
-                <label>Update Application Status</label>
+            <div class="card-actions">
+                <form action="${pageContext.request.contextPath}/application/update/${application.id}"
+                      method="post">
+                    <input type="hidden" name="status" value="Accepted">
+                    <button type="submit" class="btn btn-accept">
+                        Accept
+                    </button>
+                </form>
 
-                <select name="status">
-                    <option value="Pending" ${application.status == 'Pending' ? 'selected' : ''}>Pending</option>
-                    <option value="Accepted" ${application.status == 'Accepted' ? 'selected' : ''}>Accepted</option>
-                    <option value="Rejected" ${application.status == 'Rejected' ? 'selected' : ''}>Rejected</option>
-                </select>
-
-                <button type="submit" class="btn">
-                    Update Status
-                </button>
-
-            </form>
+                <form action="${pageContext.request.contextPath}/application/update/${application.id}"
+                      method="post">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn btn-reject">
+                        Reject
+                    </button>
+                </form>
+            </div>
 
         </div>
 

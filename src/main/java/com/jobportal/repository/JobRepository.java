@@ -13,6 +13,10 @@ public interface JobRepository extends JpaRepository<Job, Long> {
 
     List<Job> findByEmployer(User employer);
 
+    List<Job> findByEmployerIdOrderByPostedAtDesc(Long employerId);
+
+    List<Job> findByEmployerEmail(String email);
+
     boolean existsByTitleIgnoreCaseAndCompanyIgnoreCase(String title, String company);
 
     @Query("SELECT j FROM Job j WHERE " +

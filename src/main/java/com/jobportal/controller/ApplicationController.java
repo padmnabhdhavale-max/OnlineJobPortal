@@ -6,6 +6,7 @@ import com.jobportal.entity.JobApplication;
 
 import com.jobportal.repository.JobRepository;
 import com.jobportal.repository.JobApplicationRepository;
+import com.jobportal.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -20,12 +21,16 @@ public class ApplicationController {
 
     private final JobApplicationRepository applicationRepository;
 
+    private final UserRepository userRepository;
+
     public ApplicationController(
             JobRepository jobRepository,
-            JobApplicationRepository applicationRepository) {
+            JobApplicationRepository applicationRepository,
+            UserRepository userRepository) {
 
         this.jobRepository = jobRepository;
         this.applicationRepository = applicationRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping("/apply/{jobId}")
@@ -33,14 +38,21 @@ public class ApplicationController {
             @PathVariable Long jobId,
             HttpSession session) {
 
-        User user = (User) session.getAttribute("loggedUser");
+        User sessionUser = (User) session.getAttribute("loggedUser");
 
-        if (user == null) {
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
-        if (!"JOB_SEEKER".equals(user.getRole())) {
+        if (!"JOB_SEEKER".equals(sessionUser.getRole())) {
             return "redirect:/dashboard";
+        }
+
+        User applicant = userRepository.findById(sessionUser.getId()).orElse(null);
+
+        if (applicant == null) {
+            session.invalidate();
+            return "redirect:/login";
         }
 
         Job job = jobRepository.findById(jobId).orElse(null);
@@ -49,14 +61,14 @@ public class ApplicationController {
             return "redirect:/jobs";
         }
 
-        if (applicationRepository.existsByJobAndApplicant(job, user)) {
+        if (applicationRepository.existsByJobIdAndApplicantId(job.getId(), applicant.getId())) {
             return "redirect:/jobs/" + jobId + "?alreadyApplied";
         }
 
         JobApplication application = new JobApplication();
 
         application.setJob(job);
-        application.setApplicant(user);
+        application.setApplicant(applicant);
         application.setStatus("Pending");
 
         applicationRepository.save(application);
@@ -69,19 +81,19 @@ public class ApplicationController {
             HttpSession session,
             Model model) {
 
-        User user = (User) session.getAttribute("loggedUser");
+        User sessionUser = (User) session.getAttribute("loggedUser");
 
-        if (user == null) {
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
-        if (!"JOB_SEEKER".equals(user.getRole())) {
+        if (!"JOB_SEEKER".equals(sessionUser.getRole())) {
             return "redirect:/dashboard";
         }
 
         model.addAttribute(
                 "applications",
-                applicationRepository.findByApplicant(user)
+                applicationRepository.findApplicationsForApplicant(sessionUser.getId())
         );
 
         return "my-applications";
@@ -92,16 +104,19 @@ public class ApplicationController {
             HttpSession session,
             Model model) {
 
-        User user = (User) session.getAttribute("loggedUser");
+        User sessionUser = (User) session.getAttribute("loggedUser");
 
-        if (user == null ||
-                !"EMPLOYER".equals(user.getRole())) {
+        if (sessionUser == null) {
             return "redirect:/login";
+        }
+
+        if (!"EMPLOYER".equals(sessionUser.getRole())) {
+            return "redirect:/dashboard";
         }
 
         model.addAttribute(
                 "applications",
-                applicationRepository.findByJobEmployer(user)
+                applicationRepository.findApplicationsForEmployer(sessionUser.getId())
         );
 
         return "applicants";
@@ -113,16 +128,19 @@ public class ApplicationController {
             @RequestParam String status,
             HttpSession session) {
 
-        User user = (User) session.getAttribute("loggedUser");
+        User sessionUser = (User) session.getAttribute("loggedUser");
 
-        if (user == null ||
-                !"EMPLOYER".equals(user.getRole())) {
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
-        if (!status.equals("Pending")
-                && !status.equals("Accepted")
-                && !status.equals("Rejected")) {
+        if (!"EMPLOYER".equals(sessionUser.getRole())) {
+            return "redirect:/dashboard";
+        }
+
+        if (!"Pending".equals(status)
+                && !"Accepted".equals(status)
+                && !"Rejected".equals(status)) {
             return "redirect:/received-applications";
         }
 
@@ -133,7 +151,7 @@ public class ApplicationController {
                 application.getJob() != null &&
                 application.getJob().getEmployer() != null &&
                 application.getJob().getEmployer().getId()
-                        .equals(user.getId())) {
+                        .equals(sessionUser.getId())) {
 
             application.setStatus(status);
 

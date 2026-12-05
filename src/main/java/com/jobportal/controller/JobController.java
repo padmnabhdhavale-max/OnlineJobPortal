@@ -3,6 +3,7 @@ package com.jobportal.controller;
 import com.jobportal.entity.Job;
 import com.jobportal.entity.User;
 import com.jobportal.repository.JobRepository;
+import com.jobportal.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class JobController {
 
     private final JobRepository jobRepository;
+    private final UserRepository userRepository;
 
-    public JobController(JobRepository jobRepository) {
+    public JobController(JobRepository jobRepository, UserRepository userRepository) {
         this.jobRepository = jobRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/jobs")
@@ -51,17 +54,23 @@ public class JobController {
             @ModelAttribute Job job,
             HttpSession session) {
 
-        User user = (User) session.getAttribute("loggedUser");
+        User sessionUser = (User) session.getAttribute("loggedUser");
 
-        if (user == null) {
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
-        if (!"EMPLOYER".equals(user.getRole())) {
+        if (!"EMPLOYER".equals(sessionUser.getRole())) {
             return "redirect:/dashboard";
         }
 
-        job.setEmployer(user);
+        User employer = userRepository.findById(sessionUser.getId()).orElse(null);
+        if (employer == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        job.setEmployer(employer);
 
         jobRepository.save(job);
 
@@ -91,14 +100,17 @@ public class JobController {
 
         User user = (User) session.getAttribute("loggedUser");
 
-        if (user == null ||
-                !"EMPLOYER".equals(user.getRole())) {
+        if (user == null) {
             return "redirect:/login";
+        }
+
+        if (!"EMPLOYER".equals(user.getRole())) {
+            return "redirect:/dashboard";
         }
 
         model.addAttribute(
                 "jobs",
-                jobRepository.findByEmployer(user)
+                jobRepository.findByEmployerIdOrderByPostedAtDesc(user.getId())
         );
 
         return "my-jobs";

@@ -11,4 +11,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     Optional<User> findFirstByRoleOrderByIdAsc(String role);
+
+    Optional<User> findFirstByRoleAndEmailNotOrderByIdAsc(String role, String email);
 }

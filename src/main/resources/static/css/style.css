@@ -129,6 +129,52 @@ body {
     background: #eff6ff;
 }
 
+.btn-accept {
+    background: #16a34a;
+}
+
+.btn-accept:hover {
+    background: #15803d;
+}
+
+.btn-reject {
+    background: #dc2626;
+}
+
+.btn-reject:hover {
+    background: #b91c1c;
+}
+
+.company-subtitle {
+    margin-top: 4px;
+    color: #475569;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.status-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.status-accepted {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
 .container {
     width: 88%;
     max-width: 1280px;
