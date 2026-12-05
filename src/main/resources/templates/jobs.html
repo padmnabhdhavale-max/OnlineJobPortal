@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Available Jobs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Available Jobs</h1>
+
+    <div class="job-grid">
+
+        <div class="job-card" th:each="job : ${jobs}">
+
+            <h2 th:text="${job.title}"></h2>
+
+            <p>Company:
+                <span th:text="${job.company}"></span>
+            </p>
+
+            <p>Location:
+                <span th:text="${job.location}"></span>
+            </p>
+
+            <p>Salary:
+                <span th:text="${job.salary}"></span>
+            </p>
+
+            <a th:href="@{/jobs/{id}(id=${job.id})}"
+               class="btn">View Details</a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

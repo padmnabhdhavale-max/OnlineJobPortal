@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Job Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="job-card">
+
+        <h1 th:text="${job.title}"></h1>
+
+        <h3 th:text="${job.company}"></h3>
+
+        <p>Location:
+            <span th:text="${job.location}"></span>
+        </p>
+
+        <p>Salary:
+            <span th:text="${job.salary}"></span>
+        </p>
+
+        <p>Job Type:
+            <span th:text="${job.jobType}"></span>
+        </p>
+
+        <h3>Description</h3>
+
+        <p th:text="${job.description}"></p>
+
+        <p class="error" th:if="${param.alreadyApplied}">
+            You have already applied for this job.
+        </p>
+
+        <form th:action="@{/apply/{id}(id=${job.id})}"
+              method="post">
+
+            <button type="submit" class="btn">
+                Apply Now
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

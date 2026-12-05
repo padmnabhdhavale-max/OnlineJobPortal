@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <h2>Welcome Back!</h2>
+
+    <p class="success" th:if="${param.registered}">
+        Registration successful! Please login.
+    </p>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <form action="/login" method="post">
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit" class="btn">Login</button>
+
+    </form>
+
+    <p>Don't have an account?
+        <a href="/register">Register</a>
+    </p>
+
+</div>
+
+</body>
+</html>

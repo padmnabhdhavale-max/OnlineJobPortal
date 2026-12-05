@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Post Job</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <h2>Post a New Job</h2>
+
+    <form action="/jobs/save" method="post">
+
+        <label>Job Title</label>
+        <input type="text" name="title" required>
+
+        <label>Company Name</label>
+        <input type="text" name="company" required>
+
+        <label>Location</label>
+        <input type="text" name="location" required>
+
+        <label>Salary</label>
+        <input type="text" name="salary">
+
+        <label>Job Type</label>
+        <select name="jobType" required>
+            <option value="Full Time">Full Time</option>
+            <option value="Part Time">Part Time</option>
+            <option value="Internship">Internship</option>
+            <option value="Remote">Remote</option>
+        </select>
+
+        <label>Job Description</label>
+        <textarea name="description" rows="5" required></textarea>
+
+        <button type="submit" class="btn">
+            Publish Job
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

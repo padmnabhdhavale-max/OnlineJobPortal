@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>OnlineJobPortal</h2>
+    <a href="/logout">Logout</a>
+</nav>
+
+<div class="container">
+
+    <h1>Welcome, <span th:text="${user.name}"></span>!</h1>
+
+    <p>Your Role:
+        <strong th:text="${user.role}"></strong>
+    </p>
+
+    <div th:if="${user.role == 'EMPLOYER'}">
+
+        <h2>Employer Dashboard</h2>
+
+        <a href="/jobs/new" class="btn">Post New Job</a>
+
+        <a href="/my-jobs" class="btn">My Jobs</a>
+
+        <a href="/received-applications" class="btn">
+            Received Applications
+        </a>
+
+    </div>
+
+    <div th:if="${user.role == 'JOB_SEEKER'}">
+
+        <h2>Job Seeker Dashboard</h2>
+
+        <a href="/jobs" class="btn">Find Jobs</a>
+
+        <a href="/my-applications" class="btn">
+            My Applications
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

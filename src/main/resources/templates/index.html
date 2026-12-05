@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Online Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>OnlineJobPortal</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/jobs">Find Jobs</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Find Your Dream Job</h1>
+    <p>Discover opportunities and build your career.</p>
+    <a href="/jobs" class="btn">Explore Jobs</a>
+</section>
+
+<section class="container">
+    <h2>Latest Jobs</h2>
+
+    <div class="job-grid">
+        <div class="job-card" th:each="job : ${jobs}">
+            <h3 th:text="${job.title}"></h3>
+            <p th:text="${job.company}"></p>
+            <p th:text="${job.location}"></p>
+            <p th:text="${job.salary}"></p>
+            <a th:href="@{/jobs/{id}(id=${job.id})}"
+               class="btn">View Details</a>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 Online Job Portal. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

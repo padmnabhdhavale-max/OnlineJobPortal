@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Jobs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>My Posted Jobs</h1>
+
+    <a href="/jobs/new" class="btn">Post New Job</a>
+
+    <div class="job-card" th:each="job : ${jobs}">
+
+        <h2 th:text="${job.title}"></h2>
+
+        <p th:text="${job.company}"></p>
+
+        <p th:text="${job.location}"></p>
+
+        <a th:href="@{/jobs/{id}(id=${job.id})}"
+           class="btn">View Details</a>
+
+    </div>
+
+    <p th:if="${#lists.isEmpty(jobs)}">
+        No jobs posted yet.
+    </p>
+
+</div>
+
+</body>
+</html>

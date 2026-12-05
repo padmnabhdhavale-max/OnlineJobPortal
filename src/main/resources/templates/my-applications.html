@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Applications</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>My Applications</h1>
+
+    <div class="job-card"
+         th:each="application : ${applications}">
+
+        <h2 th:text="${application.job.title}"></h2>
+
+        <p>
+            Company:
+            <span th:text="${application.job.company}"></span>
+        </p>
+
+        <p>
+            Status:
+            <strong th:text="${application.status}"></strong>
+        </p>
+
+        <p>
+            Applied At:
+            <span th:text="${application.appliedAt}"></span>
+        </p>
+
+    </div>
+
+    <p th:if="${#lists.isEmpty(applications)}">
+        You have not applied for any jobs.
+    </p>
+
+</div>
+
+</body>
+</html>

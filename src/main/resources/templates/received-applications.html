@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Received Applications</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Received Applications</h1>
+
+    <div class="job-card"
+         th:each="application : ${applications}">
+
+        <h2 th:text="${application.job.title}"></h2>
+
+        <p>
+            Applicant:
+            <span th:text="${application.applicant.name}"></span>
+        </p>
+
+        <p>
+            Email:
+            <span th:text="${application.applicant.email}"></span>
+        </p>
+
+        <p>
+            Status:
+            <strong th:text="${application.status}"></strong>
+        </p>
+
+        <form
+                th:action="@{/application/update/{id}(id=${application.id})}"
+                method="post">
+
+            <select name="status">
+                <option value="Pending">Pending</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <button type="submit" class="btn">
+                Update Status
+            </button>
+
+        </form>
+
+    </div>
+
+    <p th:if="${#lists.isEmpty(applications)}">
+        No applications received.
+    </p>
+
+</div>
+
+</body>
+</html>
