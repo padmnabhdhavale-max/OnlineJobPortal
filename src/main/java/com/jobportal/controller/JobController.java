@@ -20,12 +20,12 @@ public class JobController {
     }
 
     @GetMapping("/jobs")
-    public String jobs(Model model) {
+    public String jobs(
+            @RequestParam(required = false) String keyword,
+            Model model) {
 
-        model.addAttribute(
-                "jobs",
-                jobRepository.findAllByOrderByPostedAtDesc()
-        );
+        model.addAttribute("jobs", jobRepository.findAllOrSearch(keyword));
+        model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
 
         return "jobs";
     }

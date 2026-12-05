@@ -5,6 +5,7 @@
 <html>
 <head>
     <title>Available Jobs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
@@ -34,43 +35,55 @@
 
 <section class="container">
 
-    <h1>Available Jobs</h1>
+    <div class="results-header">
+        <h1>Available Jobs</h1>
+        <span class="results-count">Showing ${jobs.size()} job(s)</span>
+    </div>
+
+    <form class="search-bar search-bar-light" action="${pageContext.request.contextPath}/jobs" method="get">
+        <input type="text" name="keyword" value="<c:out value='${keyword}'/>"
+               placeholder="Search by job title, company, or location...">
+        <button type="submit" class="btn">Search</button>
+        <c:if test="${not empty keyword}">
+            <a href="${pageContext.request.contextPath}/jobs" class="btn btn-secondary">Clear</a>
+        </c:if>
+    </form>
 
     <div class="job-grid">
 
         <c:forEach var="job" items="${jobs}">
 
             <div class="job-card">
+                <div>
+                    <div class="job-card-header">
+                        <h2><c:out value="${job.title}"/></h2>
+                        <span class="job-type-badge ${job.jobType == 'Internship' ? 'job-type-internship' : ''}">
+                            <c:out value="${job.jobType}"/>
+                        </span>
+                    </div>
 
-                <h2><c:out value="${job.title}"/></h2>
+                    <div class="job-meta">
+                        <p><strong>Company:</strong> <c:out value="${job.company}"/></p>
+                        <p><strong>Location:</strong> <c:out value="${job.location}"/></p>
+                        <p><strong>Salary:</strong> <c:out value="${job.salary}"/></p>
+                    </div>
 
-                <p>Company:
-                    <c:out value="${job.company}"/>
-                </p>
+                    <p class="job-desc"><c:out value="${job.description}"/></p>
+                </div>
 
-                <p>Location:
-                    <c:out value="${job.location}"/>
-                </p>
+                <div class="card-actions">
+                    <a href="${pageContext.request.contextPath}/jobs/${job.id}"
+                       class="btn btn-outline">View Details</a>
 
-                <p>Salary:
-                    <c:out value="${job.salary}"/>
-                </p>
-
-                <p>Job Type:
-                    <c:out value="${job.jobType}"/>
-                </p>
-
-                <a href="${pageContext.request.contextPath}/jobs/${job.id}"
-                   class="btn">View Details</a>
-
-                <c:if test="${empty sessionScope.loggedUser or sessionScope.loggedUser.role == 'JOB_SEEKER'}">
-                    <form action="${pageContext.request.contextPath}/apply/${job.id}"
-                          method="post">
-                        <button type="submit" class="btn">
-                            Apply Now
-                        </button>
-                    </form>
-                </c:if>
+                    <c:if test="${empty sessionScope.loggedUser or sessionScope.loggedUser.role == 'JOB_SEEKER'}">
+                        <form action="${pageContext.request.contextPath}/apply/${job.id}"
+                              method="post">
+                            <button type="submit" class="btn">
+                                Apply Now
+                            </button>
+                        </form>
+                    </c:if>
+                </div>
 
             </div>
 
@@ -79,7 +92,7 @@
     </div>
 
     <c:if test="${empty jobs}">
-        <p>No jobs available currently.</p>
+        <p style="margin-top: 20px;">No jobs found matching your criteria.</p>
     </c:if>
 
 </section>

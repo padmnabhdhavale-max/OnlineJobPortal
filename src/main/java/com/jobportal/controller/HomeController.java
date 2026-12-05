@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class HomeController {
@@ -17,12 +18,12 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(
+            @RequestParam(required = false) String keyword,
+            Model model) {
 
-        model.addAttribute(
-                "jobs",
-                jobRepository.findAllByOrderByPostedAtDesc()
-        );
+        model.addAttribute("jobs", jobRepository.findAllOrSearch(keyword));
+        model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
 
         return "home";
     }
